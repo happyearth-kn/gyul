@@ -953,7 +953,7 @@ function statusCard(it){
 
   return '<article class="order' + (it.status === 'confirmed' ? ' focus' : '') + '">' +
     '<div class="order-head"><div><b>' + esc(it.name) + ' · ' + it.qty + '박스</b>' +
-    '<small>' + (multiProducts() && it.productName ? esc(it.productName) + '<br>' : '') + esc(it.address) + '</small></div>' +
+    '<small>' + ((multiProducts() || it.special) && it.productName ? '<b style="font-size:13px;color:var(--deep2)">' + esc(it.productName) + '</b><br>' : '') + esc(it.address) + '</small></div>' +
     '<span class="tag ' + it.status + '">' + tag + '</span></div>' + bars + lbls + box + '</article>';
 }
 

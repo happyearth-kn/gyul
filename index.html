@@ -232,7 +232,7 @@
   <div class="info">
     <div class="info-item" id="infoVariety">
       <div class="info-ico" style="background:#E5F2E2"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="11.5" r="6" stroke="#2F6B3A" stroke-width="1.7" fill="none"/><path d="M10 5.5c0-2.2 1.4-3.5 3.8-3.5-.4 2.1-1.8 3.5-3.8 3.5z" stroke="#2F6B3A" stroke-width="1.5" fill="#2F6B3A" stroke-linejoin="round"/></svg></div>
-      <div><b id="varietyTitle">품종 안내</b><p id="varietyText">서귀포 귤까멍 농장에서 키운 고당도 타이백 귤이에요.</p></div>
+      <div><b id="varietyTitle">상품 안내</b><p id="varietyText">서귀포 귤까멍 농장에서 키운 고당도(14브릭스 내외) 타이백 귤이에요. 혼합과 상품으로, 왁스코팅이나 강제 후숙(착색) 과정 없이 선별기로 먼지만을 제거해서 보내요. 간혹 귤껍질에 하얀 가루가 있을 수 있는데 농약이 아닌 귤 껍질 보호제 칼슘(원료: 조개껍데기)이에요.</p></div>
     </div>
     <div class="info-item">
       <div class="info-ico" style="background:#FDE3C8"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7l7-4 7 4v7l-7 4-7-4z M3 7l7 4 7-4M10 11v7" stroke="#B4410C" stroke-width="1.7" fill="none" stroke-linejoin="round"/></svg></div>
@@ -559,7 +559,7 @@ function applyConfig(c){
   $('tagline').innerHTML = highlightText(c.tagline || '', c.taglineHighlight || '');
   $('tagline').classList.toggle('hidden', !c.tagline);
   setHeroPhoto(c.heroImage);
-  $('varietyTitle').textContent = c.varietyTitle || '품종 안내';
+  $('varietyTitle').textContent = c.varietyTitle || '상품 안내';
   $('varietyText').textContent = c.varietyText || '';
   $('infoVariety').classList.toggle('hidden', !c.varietyText);
   renderProducts();

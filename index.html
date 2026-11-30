@@ -14,8 +14,14 @@
 <meta property="og:url" content="https://kimkyungnam1-prog.github.io/gyul/">
 <meta name="theme-color" content="#F07A1E">
 <meta name="initial-page" content="<?= initialPage ?>">
+<!-- 미리 연결해 두면 첫 요청이 빨라져요 -->
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Jua&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 글꼴은 화면을 막지 않고 뒤에서 불러와요 -->
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Jua&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Jua&display=swap" rel="stylesheet"></noscript>
 <style>
   :root{
     --bg:#FFF8EF; --card:#FFFFFF; --ink:#2A2118; --ink2:#4A3D30; --muted:#6B5B4B;
@@ -360,7 +366,6 @@
 <div class="toast hidden" id="toast" role="status"></div>
 </div>
 
-<script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
 <!-- Apps Script로 열면 서버가 첫 화면 데이터를 여기에 넣어줘요 (GitHub에서는 비어 있어서 따로 불러와요) -->
 <script type="application/json" id="initData"><?!= initJson ?></script>
 <script>
@@ -452,15 +457,66 @@ document.addEventListener('DOMContentLoaded', function(){
     $('nName').value = saved.name || ''; $('nPhone').value = saved.phone || '';
   }
   recipients = [newRecipient(false)];
-  if (INIT) { applyConfig(INIT); CFG_READY = true; }
-  else { renderRecipients(); loadConfig().catch(function(){}); }
+  if (INIT) {
+    applyConfig(INIT); CFG_READY = true; saveInitCache(INIT);
+  } else {
+    var cached = loadInitCache();
+    if (cached) {
+      // 지난번에 받아 둔 정보로 바로 보여주고, 뒤에서 최신 정보로 바꿔요
+      applyConfig(cached); CFG_READY = true;
+      refreshConfig(cached);
+    } else {
+      renderRecipients(); loadConfig().catch(function(){});
+    }
+  }
   if (INITIAL_PAGE === 'lookup') showView('lookup');
+  // 주소 검색은 화면이 다 뜬 뒤에 미리 불러둬요
+  setTimeout(function(){ loadPostcode().catch(function(){}); }, 1200);
 });
 
+/* ---------- 첫 화면 정보 저장 (다음 방문 때 바로 보여주기) ---------- */
+var INIT_CACHE_KEY = 'gyulInit', INIT_CACHE_DAYS = 3;
+function saveInitCache(c){ store(INIT_CACHE_KEY, { t: Date.now(), data: c }); }
+function loadInitCache(){
+  var v = load(INIT_CACHE_KEY);
+  if (!v || !v.data || !v.t || Date.now() - v.t > INIT_CACHE_DAYS * 86400000) return null;
+  return v.data;
+}
+function refreshConfig(prev){
+  fetchInit().then(function(c){
+    saveInitCache(c);
+    if (JSON.stringify(c) !== JSON.stringify(prev)) applyConfigKeepFocus(c);
+  }).catch(function(){ /* 받아 둔 정보로 계속 보여줘요. 주문할 때 서버가 다시 확인해요 */ });
+}
+/** 입력 중이던 칸의 커서를 지키면서 화면 정보를 바꿔요 */
+function applyConfigKeepFocus(c){
+  var a = document.activeElement, id = a && a.dataset ? a.dataset.id : null, f = a && a.dataset ? a.dataset.f : null;
+  var pos = null; try { pos = a.selectionStart; } catch (e) {}
+  applyConfig(c);
+  if (id && f) {
+    var el = document.querySelector('[data-id="' + id + '"][data-f="' + f + '"]');
+    if (el) { el.focus(); try { if (pos != null) el.setSelectionRange(pos, pos); } catch (e) {} }
+  }
+}
+
+/* ---------- 주소 검색 스크립트는 필요할 때 불러와요 ---------- */
+var postcodePromise = null;
+function loadPostcode(){
+  if (typeof daum !== 'undefined' && daum.Postcode) return Promise.resolve();
+  if (postcodePromise) return postcodePromise;
+  postcodePromise = new Promise(function(resolve, reject){
+    var sc = document.createElement('script');
+    sc.src = 'https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
+    sc.async = true;
+    sc.onload = function(){ (typeof daum !== 'undefined' && daum.Postcode) ? resolve() : reject(new Error('postcode')); };
+    sc.onerror = function(){ postcodePromise = null; reject(new Error('postcode')); };
+    document.head.appendChild(sc);
+  });
+  return postcodePromise;
+}
+
 /* ---------- 주문 정보 불러오기 (미리 못 받았을 때만, 3번까지 재시도) ---------- */
-function loadConfig(){
-  if (CFG_READY) return Promise.resolve(CFG);
-  if (cfgPromise) return cfgPromise;
+function fetchInit(){
   var tries = 0;
   function attempt(){
     tries++;
@@ -469,8 +525,13 @@ function loadConfig(){
       throw e;
     });
   }
-  cfgPromise = attempt().then(function(c){
-    applyConfig(c); CFG_READY = true; return c;
+  return attempt();
+}
+function loadConfig(){
+  if (CFG_READY) return Promise.resolve(CFG);
+  if (cfgPromise) return cfgPromise;
+  cfgPromise = fetchInit().then(function(c){
+    applyConfig(c); CFG_READY = true; saveInitCache(c); return c;
   }).catch(function(e){
     cfgPromise = null;
     $('roundBadge').textContent = '정보를 불러오지 못했어요';
@@ -678,8 +739,13 @@ function updateTotal(){
 /* ---------- 주소 검색 (다음 우편번호) ---------- */
 function openPostcode(id){
   if (typeof daum === 'undefined' || !daum.Postcode) {
-    var r = findRec(id); r.manual = true; renderRecipients();
-    toast('주소 검색을 불러오지 못했어요. 직접 입력해 주세요.');
+    loading(true, '주소 검색을 여는 중이에요');
+    loadPostcode().then(function(){ loading(false); openPostcode(id); })
+      .catch(function(){
+        loading(false);
+        var r = findRec(id); if (r) { r.manual = true; renderRecipients(); }
+        toast('주소 검색을 불러오지 못했어요. 직접 입력해 주세요.');
+      });
     return;
   }
   postcodeTarget = id;

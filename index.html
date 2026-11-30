@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>귤까멍 농장 귤 주문</title>
+<meta name="description" content="귤까멍 귤농장에서 키운 고당도 타이백 귤이에요.">
+<!-- 카카오톡·문자로 주소를 보낼 때 보이는 미리보기 -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="귤까멍 농장 귤 주문">
+<meta property="og:description" content="귤까멍 귤농장에서 키운 고당도 타이백 귤이에요.">
+<meta name="theme-color" content="#F07A1E">
+<style>
+  html, body { margin: 0; height: 100%; background: #FFF8EF; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  .msg { font-family: system-ui, sans-serif; color: #4A3D30; text-align: center; padding: 40vh 24px 0; font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="msg" id="msg">잠시만요, 귤 주문 화면을 여는 중이에요.</div>
+<script>
+  // ▼ Apps Script 웹앱 주소(/exec로 끝나는 주소)를 넣어 주세요.
+  var WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxNYMTaJUBDPhgtSBtopvzknRlY_iENpbUkoWUforMybuPYTV84IH2fqab64DBbpYOw/exec';
+
+  // ?page=lookup 처럼 붙은 값은 그대로 넘겨줘요 (주문 조회 화면 바로 열기)
+  var f = document.createElement('iframe');
+  f.src = WEBAPP_URL + location.search;
+  f.title = '귤까멍 농장 귤 주문';
+  f.allow = 'clipboard-write';
+  f.onload = function () { var m = document.getElementById('msg'); if (m) m.remove(); };
+  document.body.appendChild(f);
+</script>
+</body>
+</html>

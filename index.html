@@ -53,6 +53,7 @@
   .title-card{margin:-36px 16px 0;position:relative;background:var(--card);border-radius:22px;padding:22px 18px 20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 8px 24px rgba(120,60,10,.12)}
   .title-card h1{margin:0;font-family:'Jua',sans-serif;font-weight:400;font-size:27px;line-height:1.2}
   .farm-note{margin:0;font-size:14px;line-height:1.5;color:var(--ink2)}
+  .farm-note em{font-style:normal;font-weight:700;color:var(--deep2)}
   .product{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
   .product b{font-size:15px}
   .product small{display:block;font-size:13px;color:var(--muted);margin-top:4px}
@@ -220,7 +221,7 @@
   <div class="title-card">
     <div style="display:flex;flex-direction:column;gap:6px">
       <h1 id="title">서귀포 귤까멍 농장 귤 주문</h1>
-      <p class="farm-note hidden" id="tagline"></p>
+      <p class="farm-note" id="tagline"><em>귤까멍</em>이란 제주도 방언으로 '귤을 까면서'라는 의미예요.</p>
     </div>
     <div id="productBox" style="display:flex;flex-direction:column;gap:12px"></div>
     <div class="ship" id="shipBox">
@@ -555,7 +556,7 @@ function applyConfig(c){
   CFG = c;
   document.title = c.title;
   $('title').textContent = c.title;
-  $('tagline').textContent = c.tagline || '';
+  $('tagline').innerHTML = highlightText(c.tagline || '', c.taglineHighlight || '');
   $('tagline').classList.toggle('hidden', !c.tagline);
   setHeroPhoto(c.heroImage);
   $('varietyTitle').textContent = c.varietyTitle || '품종 안내';
@@ -588,6 +589,12 @@ function applyConfig(c){
   ['secSender', 'secRecip', 'orderFooter', 'infoBank'].forEach(function(id){ $(id).classList.toggle('hidden', closed); });
   $('secNews').classList.toggle('hidden', !closed);
   renderRecipients();
+}
+
+/** 문구 속 특정 글자만 색을 다르게 (나머지는 그대로 글자로 보여줘요) */
+function highlightText(text, word){
+  if (!word) return esc(text);
+  return text.split(word).map(esc).join('<em>' + esc(word) + '</em>');
 }
 
 /* ---------- 맨 위 사진 (못 불러오면 귤 그림 그대로) ---------- */

@@ -4,13 +4,13 @@
 <base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>서귀포 귤까멍 농장 귤 주문</title>
-<meta name="description" content="서귀포 귤까멍 농장에서 키운 고당도 타이백 귤이에요.">
+<title>서귀포 누이농원 귤 주문</title>
+<meta name="description" content="서귀포 누이농원에서 키운 고당도 타이백 귤이에요.">
 <!-- 카카오톡·문자로 주소를 보낼 때 보이는 미리보기 (저장소 이름을 바꿨다면 /gyul 을 지워 주세요)
      사진을 바꾸면 og:image 끝의 ?v= 숫자를 하나 올려 주세요. 그래야 카톡이 새 사진을 가져가요. -->
 <meta property="og:type" content="website">
-<meta property="og:title" content="서귀포 귤까멍 농장 귤 주문">
-<meta property="og:description" content="서귀포 귤까멍 농장에서 키운 고당도 타이백 귤이에요.">
+<meta property="og:title" content="서귀포 누이농원 귤 주문">
+<meta property="og:description" content="서귀포 누이농원에서 키운 고당도 타이백 귤이에요.">
 <meta property="og:image" content="https://happyearth-kn.github.io/gyul/hero.jpg?v=2">
 <meta property="og:url" content="https://happyearth-kn.github.io/gyul/">
 <meta name="theme-color" content="#F07A1E">
@@ -101,6 +101,13 @@
   .link-btn{border:none;background:none;padding:4px 0;font-size:13px;color:var(--muted);text-decoration:underline;align-self:flex-start}
   .divider{height:1px;background:var(--line)}
   .qty{display:flex;align-items:center;justify-content:space-between}
+  .prod-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;border-radius:14px}
+  .prod-pick.err{outline:2px solid #D92D20;outline-offset:3px;background:transparent !important}
+  .prod-opt{border:1.5px solid var(--field);border-radius:12px;background:#fff;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:64px;color:var(--ink)}
+  .prod-opt b{font-size:14px;line-height:1.35;word-break:keep-all}
+  .prod-opt span{font-size:14px;font-weight:700;color:var(--deep2)}
+  .prod-opt.on{border:2px solid var(--orange);background:var(--soft);padding:9.5px 11.5px}
+  .prod-opt.on b::before{content:'✓ ';color:var(--deep)}
   .qty-ctrl{display:flex;align-items:center;gap:4px}
   .qty-ctrl button{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center}
   .qty-minus{border:1.5px solid var(--field);background:#fff}
@@ -198,7 +205,7 @@
 <!-- ===================== 주문하기 ===================== -->
 <section id="v-order" class="view">
   <header class="hero" id="hero">
-    <img class="hero-photo hidden" id="heroPhoto" alt="귤까멍 농장 귤">
+    <img class="hero-photo hidden" id="heroPhoto" alt="서귀포 누이농원 귤">
     <svg class="hero-art" viewBox="0 0 480 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <rect width="480" height="220" fill="#F07A1E"/>
       <circle cx="70" cy="170" r="70" fill="#F58A30"/>
@@ -220,8 +227,8 @@
 
   <div class="title-card">
     <div style="display:flex;flex-direction:column;gap:6px">
-      <h1 id="title">서귀포 귤까멍 농장 귤 주문</h1>
-      <p class="farm-note" id="tagline"><em>귤까멍</em>이란 제주도 방언으로 '귤을 까면서'라는 의미예요.</p>
+      <h1 id="title">서귀포 누이농원 귤 주문</h1>
+      <p class="farm-note hidden" id="tagline"></p>
     </div>
     <div id="productBox" style="display:flex;flex-direction:column;gap:12px"></div>
     <div class="ship" id="shipBox">
@@ -232,7 +239,7 @@
   <div class="info">
     <div class="info-item" id="infoVariety">
       <div class="info-ico" style="background:#E5F2E2"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="11.5" r="6" stroke="#2F6B3A" stroke-width="1.7" fill="none"/><path d="M10 5.5c0-2.2 1.4-3.5 3.8-3.5-.4 2.1-1.8 3.5-3.8 3.5z" stroke="#2F6B3A" stroke-width="1.5" fill="#2F6B3A" stroke-linejoin="round"/></svg></div>
-      <div><b id="varietyTitle">상품 안내</b><p id="varietyText">서귀포 귤까멍 농장에서 키운 고당도(14브릭스 내외) 타이백 귤이에요. 혼합과 상품으로, 왁스코팅이나 강제 후숙(착색) 과정 없이 선별기로 먼지만을 제거해서 보내요. 간혹 귤껍질에 하얀 가루가 있을 수 있는데 농약이 아닌 귤 껍질 보호제 칼슘(원료: 조개껍데기)이에요.</p></div>
+      <div><b id="varietyTitle">상품 안내</b><p id="varietyText">서귀포 누이농원에서 키운 고당도(14브릭스 내외) 타이백 귤이에요. 왁스코팅이나 강제 후숙(착색) 과정 없이 선별기로 먼지만을 제거해서 보내요. 간혹 귤껍질에 하얀 가루가 있을 수 있는데 농약이 아닌 귤 껍질 보호제 칼슘(원료: 조개껍데기)이에요.</p></div>
     </div>
     <div class="info-item">
       <div class="info-ico" style="background:#FDE3C8"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7l7-4 7 4v7l-7 4-7-4z M3 7l7 4 7-4M10 11v7" stroke="#B4410C" stroke-width="1.7" fill="none" stroke-linejoin="round"/></svg></div>
@@ -440,11 +447,12 @@ function load(key){ try { return JSON.parse(localStorage.getItem(key)); } catch(
 function bindPhone(el){ el.addEventListener('input', function(){ el.value = fmtPhone(el.value); el.classList.remove('err'); }); }
 
 function multiProducts(){ return (CFG.products || []).length > 1; }
-function defaultProductId(){ return CFG.products && CFG.products[0] ? CFG.products[0].id : ''; }
+/** 상품이 하나면 자동으로 그 상품, 여러 개면 손님이 직접 고르게 비워둬요 */
+function defaultProductId(){ return CFG.products && CFG.products.length === 1 ? CFG.products[0].id : ''; }
 function productOf(id){
   var ps = CFG.products || [];
   for (var i = 0; i < ps.length; i++) if (ps[i].id === id) return ps[i];
-  return ps[0] || { id: '', name: '', desc: '', price: 0 };
+  return { id: '', name: '', desc: '', price: 0 };
 }
 
 /* ---------- 초기화 ---------- */
@@ -567,7 +575,10 @@ function applyConfig(c){
   document.querySelectorAll('.js-account').forEach(function(e){ e.textContent = c.account; });
   document.querySelectorAll('.js-holder').forEach(function(e){ e.textContent = c.holder; });
   document.querySelectorAll('.js-acct-notice').forEach(function(e){ e.textContent = c.accountNotice || ''; e.classList.toggle('hidden', !c.accountNotice); });
-  recipients.forEach(function(r){ if (!r.productId) r.productId = defaultProductId(); });
+  recipients.forEach(function(r){
+    var ok = (c.products || []).some(function(p){ return p.id === r.productId; });
+    if (!ok) r.productId = defaultProductId();
+  });
 
   var cur = c.current;
   if (cur) {
@@ -635,13 +646,14 @@ var BOX_ICON = '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="tru
 var TRUCK = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M1.5 4.5h9v7h-9zM10.5 7h3.2l2.3 2.6v1.9h-5.5" stroke="#2F6B3A" stroke-width="1.5" fill="none" stroke-linejoin="round"/><circle cx="4.5" cy="13" r="1.5" stroke="#2F6B3A" stroke-width="1.5" fill="#fff"/><circle cx="13" cy="13" r="1.5" stroke="#2F6B3A" stroke-width="1.5" fill="#fff"/></svg>';
 
 function shipBoxHtml(r){
-  var head = '<span class="ship-title">지금 주문하시면</span>';
+  var head = '<span class="ship-title">오늘 주문하시면</span>';
   if (!r.week) return head + '<span class="ship-note">출고 일정이 정해지면 이곳에 안내해 드려요.</span>';
   return head +
     '<div class="ship-main"><div class="ship-ico">' + BOX_ICON + '</div>' +
       '<div><small>' + (r.isLast ? '마지막 출고 예정' : '출고 예정') + '</small><b>' + esc(r.week) + '</b>' + (r.datesLong ? '<span>' + esc(r.datesLong) + '</span>' : '') + '</div></div>' +
     '<div class="ship-arrive">' + TRUCK + esc(CFG.arriveText || '출고 후 1~2일 안에 도착해요') + '</div>' +
-    '<span class="ship-note">기상 상황에 따라 수확 일정이 바뀌면 출고일이 달라질 수 있어요. 출고되면 주문 조회에서 확인할 수 있어요.</span>';
+    (CFG.scheduleNote ? '<span class="ship-note" style="color:var(--ink2);font-weight:600">' + esc(CFG.scheduleNote) + '</span>' : '') +
+    '<span class="ship-note">기상 상황에 따라 출고일이 달라질 수 있어요. 출고되면 주문 조회에서 확인할 수 있어요.</span>';
 }
 
 /* ---------- 받는 곳 ---------- */
@@ -677,10 +689,12 @@ function renderRecipients(){
     }
     var prodSel = '';
     if (multiProducts()) {
-      prodSel = '<label class="field" style="font-size:13px">귤 종류<select data-id="' + r.id + '" data-f="productId">' +
+      prodSel = '<div class="field" style="font-size:13px">귤 종류<div class="prod-pick" role="radiogroup" aria-label="귤 종류" data-pick="' + r.id + '">' +
         CFG.products.map(function(p){
-          return '<option value="' + esc(p.id) + '"' + (p.id === r.productId ? ' selected' : '') + '>' + esc(p.name) + ' · ' + won(p.price) + '</option>';
-        }).join('') + '</select></label>';
+          var on = p.id === r.productId;
+          return '<button type="button" role="radio" aria-checked="' + on + '" class="prod-opt' + (on ? ' on' : '') + '" data-act="prod" data-id="' + r.id + '" data-pid="' + esc(p.id) + '">' +
+                 '<b>' + esc(p.name) + '</b><span>' + won(p.price) + '</span></button>';
+        }).join('') + '</div></div>';
     }
     return '<div class="card rcard" data-card="' + r.id + '">' +
       '<div class="rhead"><b>받는 곳 ' + (i + 1) + '</b>' +
@@ -731,6 +745,7 @@ $('recipients').addEventListener('click', function(e){
   else if (act === 'del') { recipients = recipients.filter(function(x){ return x.id !== r.id; }); renderRecipients(); }
   else if (act === 'addr') { openPostcode(r.id); }
   else if (act === 'manual') { r.manual = true; renderRecipients(); }
+  else if (act === 'prod') { r.productId = btn.dataset.pid; renderRecipients(); }
 });
 
 function calcTotals(){
@@ -740,6 +755,13 @@ function calcTotals(){
 }
 function updateTotal(){
   var t = calcTotals();
+  if (recipients.some(function(r){ return !productOf(r.productId).id; })) {
+    $('totalText').textContent = recipients.length + '곳 · 총 ' + t.boxes + '박스';
+    $('totalAmount').textContent = '귤 종류를 골라 주세요';
+    $('totalAmount').style.fontSize = '15px';
+    return;
+  }
+  $('totalAmount').style.fontSize = '';
   $('totalText').textContent = recipients.length + '곳 · 총 ' + t.boxes + '박스';
   $('totalAmount').textContent = won(t.amount);
 }
@@ -800,6 +822,7 @@ function validate(){
       if (!phoneOk(r.phone)) bad(q('phone'), label + '연락처를 확인해 주세요');
     }
     if (!r.address.trim()) bad(r.manual ? q('address') : document.querySelector('[data-act="addr"][data-id="' + r.id + '"]'), label + '주소를 입력해 주세요');
+    if (!productOf(r.productId).id) bad(document.querySelector('[data-pick="' + r.id + '"]'), label + '귤 종류를 골라 주세요');
   });
   if (first) {
     toast(first.msg);

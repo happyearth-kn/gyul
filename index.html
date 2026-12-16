@@ -108,6 +108,12 @@
   .prod-opt span{font-size:14px;font-weight:700;color:var(--deep2)}
   .prod-opt.on{border:2px solid var(--orange);background:var(--soft);padding:9.5px 11.5px}
   .prod-opt.on b::before{content:'✓ ';color:var(--deep)}
+  .prod-opt.sold{background:#F3F1EE;border-style:dashed;color:#9A948C;cursor:not-allowed}
+  .prod-opt.sold span{color:#B42318}
+  .product.sold b{color:#9A948C;text-decoration:line-through}
+  .product .sold-tag{font-size:13px;font-weight:700;color:#fff;background:#B42318;border-radius:999px;padding:3px 10px;white-space:nowrap}
+  .site-notice{background:#FFF4E5;border:1.5px solid #F5B26B;border-radius:14px;padding:12px 14px;font-size:14.5px;line-height:1.6;color:#5C3A12;white-space:pre-line;word-break:keep-all}
+  .site-notice b{display:block;color:#B4410C;margin-bottom:2px}
   .qty-ctrl{display:flex;align-items:center;gap:4px}
   .qty-ctrl button{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center}
   .qty-minus{border:1.5px solid var(--field);background:#fff}
@@ -230,6 +236,7 @@
       <h1 id="title">서귀포 귤까멍 농장 귤 주문</h1>
       <p class="farm-note hidden" id="tagline"></p>
     </div>
+    <div class="site-notice hidden" id="siteNotice" role="note"></div>
     <div id="productBox" style="display:flex;flex-direction:column;gap:12px"></div>
     <div class="ship" id="shipBox">
       <span class="ship-title">출고 일정을 불러오는 중이에요</span>
@@ -448,12 +455,15 @@ function bindPhone(el){ el.addEventListener('input', function(){ el.value = fmtP
 
 function multiProducts(){ return (CFG.products || []).length > 1; }
 /** 상품이 하나면 자동으로 그 상품, 여러 개면 손님이 직접 고르게 비워둬요 */
-function defaultProductId(){ return CFG.products && CFG.products.length === 1 ? CFG.products[0].id : ''; }
+function availProducts(){ return (CFG.products || []).filter(function(p){ return !p.soldOut; }); }
+/** 고를 수 있는(품절 아닌) 상품이 하나뿐이면 그걸로 자동 선택 */
+function defaultProductId(){ var a = availProducts(); return a.length === 1 ? a[0].id : ''; }
 function productOf(id){
   var ps = CFG.products || [];
   for (var i = 0; i < ps.length; i++) if (ps[i].id === id) return ps[i];
   return { id: '', name: '', desc: '', price: 0 };
 }
+function pickable(id){ var p = productOf(id); return !!p.id && !p.soldOut; }
 
 /* ---------- 초기화 ---------- */
 document.addEventListener('DOMContentLoaded', function(){
@@ -555,8 +565,8 @@ function loadConfig(){
 
 function renderProducts(){
   $('productBox').innerHTML = (CFG.products || []).map(function(p){
-    return '<div class="product"><div><b>' + esc(p.name) + '</b>' + (p.desc ? '<small>' + esc(p.desc) + '</small>' : '') + '</div>' +
-           '<span class="price">' + won(p.price) + '</span></div>';
+    return '<div class="product' + (p.soldOut ? ' sold' : '') + '"><div><b>' + esc(p.name) + '</b>' + (p.desc ? '<small>' + esc(p.desc) + '</small>' : '') + '</div>' +
+           (p.soldOut ? '<span class="sold-tag">품절</span>' : '<span class="price">' + won(p.price) + '</span>') + '</div>';
   }).join('<div class="divider"></div>');
 }
 
@@ -571,21 +581,23 @@ function applyConfig(c){
   $('varietyText').textContent = c.varietyText || '';
   $('infoVariety').classList.toggle('hidden', !c.varietyText);
   renderProducts();
+  $('siteNotice').innerHTML = c.notice ? '<b>알려드려요</b>' + esc(c.notice) : '';
+  $('siteNotice').classList.toggle('hidden', !c.notice);
   document.querySelectorAll('.js-bank').forEach(function(e){ e.textContent = c.bank; });
   document.querySelectorAll('.js-account').forEach(function(e){ e.textContent = c.account; });
   document.querySelectorAll('.js-holder').forEach(function(e){ e.textContent = c.holder; });
   document.querySelectorAll('.js-acct-notice').forEach(function(e){ e.textContent = c.accountNotice || ''; e.classList.toggle('hidden', !c.accountNotice); });
   recipients.forEach(function(r){
-    var ok = (c.products || []).some(function(p){ return p.id === r.productId; });
-    if (!ok) r.productId = defaultProductId();
+    if (!pickable(r.productId)) r.productId = defaultProductId();
   });
 
   var cur = c.current;
   if (cur) {
     $('roundBadge').textContent = cur.isLast ? '마지막 주문 접수 중' : '주문 접수 중';
     $('shipBox').innerHTML = shipBoxHtml(cur);
-    $('submitBtn').disabled = false;
-    $('submitBtn').textContent = '주문 신청하기';
+    var allSold = !availProducts().length;
+    $('submitBtn').disabled = allSold;
+    $('submitBtn').textContent = allSold ? '지금은 모든 귤이 품절이에요' : '주문 신청하기';
   } else {
     $('roundBadge').textContent = c.seasonOver ? '가을 귤 주문 마감' : '주문 마감';
     $('shipBox').innerHTML = c.seasonOver
@@ -691,7 +703,9 @@ function renderRecipients(){
     if (multiProducts()) {
       prodSel = '<div class="field" style="font-size:13px">귤 종류<div class="prod-pick" role="radiogroup" aria-label="귤 종류" data-pick="' + r.id + '">' +
         CFG.products.map(function(p){
-          var on = p.id === r.productId;
+          var on = p.id === r.productId && !p.soldOut;
+          if (p.soldOut) return '<button type="button" role="radio" aria-checked="false" aria-disabled="true" disabled class="prod-opt sold">' +
+                 '<b>' + esc(p.name) + '</b><span>품절</span></button>';
           return '<button type="button" role="radio" aria-checked="' + on + '" class="prod-opt' + (on ? ' on' : '') + '" data-act="prod" data-id="' + r.id + '" data-pid="' + esc(p.id) + '">' +
                  '<b>' + esc(p.name) + '</b><span>' + won(p.price) + '</span></button>';
         }).join('') + '</div></div>';
@@ -745,7 +759,7 @@ $('recipients').addEventListener('click', function(e){
   else if (act === 'del') { recipients = recipients.filter(function(x){ return x.id !== r.id; }); renderRecipients(); }
   else if (act === 'addr') { openPostcode(r.id); }
   else if (act === 'manual') { r.manual = true; renderRecipients(); }
-  else if (act === 'prod') { r.productId = btn.dataset.pid; renderRecipients(); }
+  else if (act === 'prod') { if (pickable(btn.dataset.pid)) r.productId = btn.dataset.pid; renderRecipients(); }
 });
 
 function calcTotals(){
@@ -822,7 +836,7 @@ function validate(){
       if (!phoneOk(r.phone)) bad(q('phone'), label + '연락처를 확인해 주세요');
     }
     if (!r.address.trim()) bad(r.manual ? q('address') : document.querySelector('[data-act="addr"][data-id="' + r.id + '"]'), label + '주소를 입력해 주세요');
-    if (!productOf(r.productId).id) bad(document.querySelector('[data-pick="' + r.id + '"]'), label + '귤 종류를 골라 주세요');
+    if (!pickable(r.productId)) bad(document.querySelector('[data-pick="' + r.id + '"]'), label + '귤 종류를 골라 주세요');
   });
   if (first) {
     toast(first.msg);

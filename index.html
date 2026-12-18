@@ -107,7 +107,9 @@
   .prod-opt b{font-size:14px;line-height:1.35;word-break:keep-all}
   .prod-opt span{font-size:14px;font-weight:700;color:var(--deep2)}
   .prod-opt.on{border:2px solid var(--orange);background:var(--soft);padding:9.5px 11.5px}
-  .prod-opt.on b::before{content:'✓ ';color:var(--deep)}
+  .prod-opt{position:relative}
+  .prod-opt .size{display:block;font-style:normal;font-size:12.5px;color:var(--muted);margin:1px 0 2px}
+  .prod-opt.on::after{content:'✓';position:absolute;top:6px;right:9px;font-weight:800;color:var(--deep)}   /* 체크 표시가 이름을 밀어내지 않게 */
   .was{color:#9A948C;font-weight:500;font-size:.72em;margin-right:6px;text-decoration:line-through}
   .product .price .was{display:block;margin:0 0 -2px;font-size:14px;text-align:right}   /* 원래 가격은 할인 가격 위에 작게 → 상품 이름이 줄바꿈되지 않게 */
   .product>div{min-width:0}
@@ -712,7 +714,7 @@ function renderRecipients(){
           if (p.soldOut) return '<button type="button" role="radio" aria-checked="false" aria-disabled="true" disabled class="prod-opt sold">' +
                  '<b>' + esc(p.name) + '</b><span>품절</span></button>';
           return '<button type="button" role="radio" aria-checked="' + on + '" class="prod-opt' + (on ? ' on' : '') + '" data-act="prod" data-id="' + r.id + '" data-pid="' + esc(p.id) + '">' +
-                 '<b>' + esc(p.name) + '</b><span>' + (p.listPrice ? '<s class="was">' + won(p.listPrice) + '</s> ' : '') + won(p.price) + '</span></button>';
+                 '<b>' + esc(p.name) + '</b>' + (p.size ? '<em class="size">' + esc(p.size) + '</em>' : '') + '<span>' + (p.listPrice ? '<s class="was">' + won(p.listPrice) + '</s> ' : '') + won(p.price) + '</span></button>';
         }).join('') + '</div></div>';
     }
     return '<div class="card rcard" data-card="' + r.id + '">' +
